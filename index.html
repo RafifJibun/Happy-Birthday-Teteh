@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday, Teteh Nasywa!</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, serif;
+    background: #faf9f7;
+    color: #1a1a18;
+    min-height: 100vh;
+  }
+
+  .screen {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    gap: 24px;
+  }
+  .screen.active { display: flex; }
+
+  /* BUTTONS */
+  .btn-primary {
+    padding: 13px 44px;
+    background: #1a1a18;
+    color: #faf9f7;
+    border: none;
+    border-radius: 6px;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.8; }
+
+  .btn-ghost {
+    padding: 12px 28px;
+    background: transparent;
+    color: #1a1a18;
+    border: 1.5px solid #1a1a18;
+    border-radius: 6px;
+    font-family: Georgia, serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-ghost:hover { background: #ede9e3; }
+
+  .btn-back {
+    display: block;
+    width: 100%;
+    margin-top: 24px;
+    padding: 13px;
+    background: #f0ede8;
+    color: #888;
+    border: 1px solid #c8c5bf;
+    border-radius: 6px;
+    font-family: Georgia, serif;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.2s;
+  }
+  .btn-back:hover { background: #e3dfd9; color: #1a1a18; }
+
+  /* LOADING */
+  #screen-loading {
+    background: #1a1a18;
+    gap: 28px;
+    text-align: center;
+  }
+  .ld-label { font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #555; }
+  .ld-title { font-size: 28px; color: #e8e6e0; letter-spacing: 0.05em; }
+  .ld-track { width: 300px; height: 2px; background: #2e2e2c; border-radius: 2px; overflow: hidden; }
+  .ld-fill { height: 100%; background: #e8e6e0; width: 0%; transition: width 0.1s linear; }
+  .ld-pct { font-size: 12px; color: #444; font-family: monospace; letter-spacing: 0.1em; }
+  .ld-tip { font-size: 13px; color: #444; font-style: italic; max-width: 320px; line-height: 1.7; }
+
+  /* CAKE */
+  #screen-cake { background: #faf9f7; }
+  .page-label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #999; }
+  .page-title { font-size: 34px; color: #1a1a18; }
+  .page-sub { font-size: 15px; color: #666; }
+
+  .cake-wrap { position: relative; width: 320px; height: 280px; flex-shrink: 0; }
+  .cake-wrap canvas { position: absolute; top: 0; left: 0; }
+  #cakeCanvas { z-index: 1; cursor: pointer; }
+  #confettiCanvas { z-index: 2; pointer-events: none; }
+  .candle-prompt { font-size: 13px; color: #999; font-style: italic; }
+  .cake-btns { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center; }
+
+  /* CHARACTER CARD */
+  #screen-card { background: #faf9f7; }
+  .char-card {
+    background: #fff;
+    border: 1px solid #d0cdc8;
+    border-radius: 14px;
+    padding: 32px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.05);
+  }
+  .char-header {
+    display: flex; align-items: center; gap: 20px;
+    margin-bottom: 24px; padding-bottom: 24px;
+    border-bottom: 1px solid #ede9e3;
+  }
+  .char-avatar {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: #f0ede8; border: 1px solid #c8c5bf;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .char-name { font-size: 22px; color: #1a1a18; }
+  .char-sub { font-size: 12px; color: #999; margin-top: 4px; letter-spacing: 0.03em; }
+  .char-rows { display: flex; flex-direction: column; gap: 14px; }
+  .char-row { display: flex; justify-content: space-between; font-size: 14px; gap: 16px; }
+  .char-row-label { color: #999; flex-shrink: 0; }
+  .char-row-val { color: #1a1a18; text-align: right; }
+  .char-divider { height: 1px; background: #ede9e3; }
+
+  /* ACHIEVEMENT */
+  #screen-achievement { background: #faf9f7; }
+  .ach-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    max-width: 480px;
+    width: 100%;
+  }
+  .ach-item {
+    background: #fff;
+    border: 1px solid #d0cdc8;
+    border-radius: 12px;
+    padding: 18px;
+    position: relative;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .ach-item:hover { border-color: #1a1a18; transform: translateY(-2px); }
+  .ach-icon { font-size: 22px; margin-bottom: 10px; }
+  .ach-name { font-size: 13px; font-weight: 600; color: #1a1a18; }
+  .ach-desc { font-size: 12px; color: #999; margin-top: 4px; line-height: 1.5; }
+  .ach-tip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 10px); left: 0; right: 0;
+    background: #1a1a18; color: #e8e6e0;
+    font-size: 12px; padding: 10px 12px;
+    border-radius: 8px; line-height: 1.5; z-index: 10;
+  }
+  .ach-item:hover .ach-tip { display: none; }
+
+  /* FORTUNE */
+  #screen-fortune { background: #faf9f7; text-align: center; }
+  .fortune-hint {
+    background: #fff; border: 1px solid #d0cdc8;
+    border-radius: 8px; padding: 12px 24px;
+    font-size: 14px; color: #555;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .fortune-cookie-btn {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: #fff; border: 2px solid #1a1a18;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 40px; cursor: pointer; gap: 6px;
+    transition: transform 0.15s, background 0.2s;
+  }
+  .fortune-cookie-btn:hover { background: #f0ede8; transform: scale(1.05); }
+  .fortune-cookie-btn:active { transform: scale(0.92); }
+  .fortune-btn-label { font-size: 10px; color: #888; letter-spacing: 0.12em; text-transform: uppercase; }
+  .fortune-box {
+    background: #fff; border: 1px solid #d0cdc8;
+    border-radius: 12px; padding: 28px 32px;
+    max-width: 360px; width: 100%;
+    min-height: 96px; display: flex;
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; transition: opacity 0.3s;
+  }
+  .fortune-text { font-size: 16px; color: #1a1a18; line-height: 1.7; font-style: italic; }
+  .fortune-buff { font-size: 12px; color: #999; letter-spacing: 0.1em; }
+
+  /* LETTER */
+  #screen-letter { background: #faf9f7; text-align: center; }
+  .envelope-wrap { cursor: pointer; display: inline-block; }
+  .envelope-wrap svg rect:first-child { transition: stroke 0.2s; }
+  .envelope-wrap:hover svg rect:first-child { stroke: #888; }
+  .env-tap { font-size: 13px; color: #999; font-style: italic; margin-top: 12px; }
+  .letter-box {
+    display: none;
+    background: #fff; border: 1px solid #d0cdc8;
+    border-radius: 14px; padding: 36px 40px;
+    max-width: 650px; width: 100%; text-align: left;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.05);
+  }
+  .letter-box.open { display: block; }
+  .letter-date { font-size: 12px; color: #bbb; margin-bottom: 24px; }
+  .letter-greeting { font-size: 16px; color: #1a1a18; margin-bottom: 18px; }
+  .letter-body { font-size: 15px; color: #444; line-height: 1.9; margin-bottom: 28px; }
+  .letter-sign { font-size: 14px; color: #1a1a18; }
+  .letter-sign-name { font-size: 20px; font-style: italic; color: #1a1a18; margin-top: 6px; }
+
+  /* CLOSING */
+#screen-closing {
+  background: #1a1a18;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 40px;
+}
+.closing-text {
+  font-size: 20px;
+  color: #e8e6e0;
+  line-height: 1.8;
+  min-height: 60px;
+  max-width: 360px;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.closing-text.show { opacity: 1; }
+#screen-closing .btn-primary {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+#screen-closing .btn-primary.show { opacity: 1; }
+.replay-link {
+  background: none;
+  border: none;
+  color: #555;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  opacity: 0;
+  transition: opacity 0.6s ease, color 0.2s;
+}
+.replay-link:hover { color: #888; }
+.replay-link.show { opacity: 1; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(70px);
+    background: #1a1a18; color: #e8e6e0;
+    font-size: 12px; padding: 10px 24px;
+    border-radius: 100px; opacity: 0;
+    transition: transform 0.3s, opacity 0.3s;
+    z-index: 999; pointer-events: none;
+    font-family: Georgia, serif;
+    letter-spacing: 0.04em;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<!-- Taruh di sini agar bebas dari pembungkus apa pun -->
+<canvas id="confettiCanvas" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 999; pointer-events: none;"></canvas>
+
+<!-- LOADING -->
+<div class="screen active" id="screen-loading">
+  <div class="ld-label">Lagi Disiapin</div>
+  <div class="ld-title">Hadiah Ulang Tahun</div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+    <div class="ld-track"><div class="ld-fill" id="ldBar"></div></div>
+    <div class="ld-pct" id="ldPct">0%</div>
+  </div>
+  <div class="ld-tip" id="ldTip">Memuat kenangan...</div>
+</div>
+
+<!-- CAKE -->
+<div class="screen" id="screen-cake">
+  <div class="page-label">Happy Birthday</div>
+  <div class="page-title">Teteh Nasywa</div>
+  <div class="page-sub">Tiup dulu lilinnya</div>
+  <div class="cake-wrap">
+    <canvas id="cakeCanvas" width="320" height="280"></canvas>
+    <canvas id="confettiCanvas" width="320" height="280"></canvas>
+  </div>
+  <div class="candle-prompt" id="candlePrompt">Diklik aja lilinnya</div>
+  <div class="cake-btns" id="cakeBtns" style="display:none;">
+    <button class="btn-ghost" onclick="spamConfetti()">🎉 Confetti!</button>
+    <button class="btn-primary" onclick="goTo('card')">Next →</button>
+  </div>
+</div>
+
+<!-- CHARACTER CARD -->
+<div class="screen" id="screen-card">
+  <div class="page-label">Profile</div>
+  <div class="char-card">
+    <div class="char-header">
+      <div class="char-avatar">✦</div>
+      <div>
+        <div class="char-name">Teteh Nasywa</div>
+        <div class="char-sub">Lucu-lucuan aja ini mah</div>
+      </div>
+    </div>
+    <div class="char-rows">
+      <div class="char-row"><span class="char-row-label">Level</span><span class="char-row-val">17</span></div>
+      <div class="char-divider"></div>
+      <div class="char-row"><span class="char-row-label">Peran</span><span class="char-row-val">Siswi, Teteh, Programmer</span></div>
+      <div class="char-row"><span class="char-row-label">Dikenal Sebagai</span><span class="char-row-val">Teteh yang baik</span></div>
+      <div class="char-row"><span class="char-row-label">Skill</span><span class="char-row-val">Seru pas ngobrol</span></div>
+      <div class="char-row"><span class="char-row-label">Kelemahan</span><span class="char-row-val">Slowres parahh</span></div>
+      <div class="char-divider"></div>
+      <div class="char-row"><span class="char-row-label">Kondisi Sekarang</span><span class="char-row-val">Udah pasti happy</span></div>
+    </div>
+  </div>
+  <button class="btn-primary" onclick="goTo('achievement')">Next →</button>
+</div>
+
+<!-- ACHIEVEMENT -->
+<div class="screen" id="screen-achievement">
+  <div class="page-label">Achievements</div>
+  <div style="font-size:26px;color:#1a1a18;">Pencapaian Sejauh Ini</div>
+  <div class="ach-grid">
+    <div class="ach-item"><div class="ach-tip">placeholder deskripsi 1</div><div class="ach-icon">🏆</div><div class="ach-name">Umur 17</div><div class="ach-desc">Akhirnya ngerasain punya KTP</div></div>
+    <div class="ach-item"><div class="ach-tip">placeholder deskripsi 2</div><div class="ach-icon">💻</div><div class="ach-name">Echoes of Melody</div><div class="ach-desc">Nyelesain game</div></div>
+    <div class="ach-item"><div class="ach-tip">placeholder deskripsi 3</div><div class="ach-icon">📖</div><div class="ach-name">Ranking</div><div class="ach-desc">Pinter euy ranking wae</div></div>
+    <div class="ach-item"><div class="ach-tip">placeholder deskripsi 4</div><div class="ach-icon">💡</div><div class="ach-name">Bermanfaat</div><div class="ach-desc">Ngasih impact yang baik ke orang banyak</div></div>
+    <div class="ach-item"><div class="ach-tip">placeholder deskripsi 5</div><div class="ach-icon">🎯</div><div class="ach-name">Target Pribadi</div><div class="ach-desc">Udah pasti ada lah yak yang dicapai buat diri sendiri</div></div>
+    <div class="ach-item"><div class="ach-tip">placeholder deskripsi 6</div><div class="ach-icon">✨</div><div class="ach-name">Membanggakan</div><div class="ach-desc">Seengaknya buat gua</div></div>
+  </div>
+  <button class="btn-primary" onclick="goTo('fortune')">Next →</button>
+</div>
+
+<!-- FORTUNE -->
+<div class="screen" id="screen-fortune">
+  <div class="page-label">Fortune Cookie</div>
+  <div style="font-size:26px;color:#1a1a18;">Ada ucapan nihh</div>
+  <div class="fortune-hint">
+    <span>👇</span><span>Klik dibawah ini, ada ucapan dari temen-temen juga jadi diliat semua yak</span>
+  </div>
+  <button class="fortune-cookie-btn" onclick="rollFortune()">
+    🥠
+    <span class="fortune-btn-label"></span>
+  </button>
+  <div class="fortune-box" id="fortuneBox">
+    <div class="fortune-text" id="fortuneText" style="color:#bbb;">Ucapan nya bakal muncul di sini...</div>
+    <div class="fortune-buff" id="fortuneBuff"></div>
+  </div>
+  <button class="btn-primary" onclick="goTo('letter')">Next →</button>
+</div>
+
+<!-- LETTER -->
+<div class="screen" id="screen-letter">
+  <div class="page-label">Surat</div>
+  <div style="font-size:26px;color:#1a1a18;">Buat Kamu</div>
+  <div class="envelope-wrap" id="envelopeWrap" onclick="openLetter()">
+    <svg width="280" height="184" viewBox="0 0 280 184" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="1" width="278" height="182" rx="7" fill="#ffffff" stroke="#c8c5bf" stroke-width="1.5"/>
+      <line x1="1" y1="1" x2="140" y2="100" stroke="#e8e5df" stroke-width="1"/>
+      <line x1="279" y1="1" x2="140" y2="100" stroke="#e8e5df" stroke-width="1"/>
+      <polyline points="1,184 140,100 279,184" fill="none" stroke="#e8e5df" stroke-width="1"/>
+      <polygon points="1,1 279,1 140,88" fill="#f5f3ef" stroke="#c8c5bf" stroke-width="1"/>
+      <circle cx="140" cy="93" r="12" fill="#f5f3ef" stroke="#c8c5bf" stroke-width="1"/>
+      <text x="140" y="98" text-anchor="middle" font-size="12" fill="#888" font-family="Georgia">✦</text>
+    </svg>
+    <div class="env-tap">klik untuk membuka</div>
+  </div>
+  <div class="letter-box" id="letterBox">
+    <div class="letter-date">30-06-2026</div>
+    <div class="letter-greeting">Halo, Teteh</div>
+    <div class="letter-body">
+      Selamat ulang tahun yak<br><br>
+      Semoga di umur yang sekarang, makin banyak hal hal baik yang dateng, semua rencana sama mimpi kamu yang lagi kamu perjuangin berjalan lancar.
+      Semoga selalu dikasih kesehatan, kebahagiaan dan selalu dikelilingin sama orang orang baik yaa<br><br>
+      Web ini jelas dibantu make AI yaa, aku cuman ngasih ide sama ngasih ucapan nya aja jadi yaa pasti ada yang keliatan aneh lah, sorry kalo misal ini belum jadi hadiah yang bagus mungkin buat kamu,
+      tapi semoga tetep diterima dengan baik dan bisa bikin teteh happy yaa.<br><br>
+      Makasih banget karena udah banyak ngebantuin aku di 1 tahun terakhir ini, dari projek game sampe tugas tugas lainnya juga kamu banyak ngebantu banget.
+      Bahkan diluar pelajaran juga kamu bener bener orang yang seru untuk ngobrol nya segala macem. Makasih sama rekomendasi film, anime, bahkan musik juga jadi banyak yang aku dengerin
+      setelah ngeliat kamu.<br>
+      Masih banyak sebenernya mah yang pengen aku ucapin cuman udah kepanjangan kaya nya, intinya makasih banyak atas semuanya selama ini<br>
+      Semoga di umur 17 ini bisa jadi awal yang baik buat kamu dan jadi makin banyak cerita seru buat kamu kedepannya.<br><br>
+      Sekali lagi,<br>
+      Happy Birthday Teteh Nasywa<br><br>
+      Dan terakhir dari aku<br>
+      Aku Seneng Banget Bisa Kenal Sama Kamu.
+    </div>
+    <div class="letter-sign">— dari,</div>
+    <div class="letter-sign-name">Abang Jibun</div>
+    <button class="btn-back" onclick="goTo('closing')">Tutup</button>
+  </div>
+</div>
+
+<!-- CLOSING -->
+<div class="screen" id="screen-closing">
+  <div class="closing-text" id="closingText"></div>
+  <button class="btn-primary" id="closingFinishBtn" onclick="finishClosing()" style="display:none;">Selesai</button>
+  <button class="replay-link" id="replayLink" onclick="restartFromCake()" style="display:none;">Lihat lagi dari awal</button>
+</div>
+
+<script>
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+    window.scrollTo(0, 0);
+    const msgs = { cake:'+ Birthday loaded', card:'+ Profile unlocked', achievement:'+ Achievements opened', fortune:'+ Fortune Cookie available', letter:'+ You have 1 new message' };
+    if (msgs[id]) showToast(msgs[id]);
+    if (id === 'cake') setTimeout(initCake, 60);
+    if (id === 'closing') runClosingSequence();
+  }
+
+  function restartFromCake() {
+    document.getElementById('envelopeWrap').style.display = 'inline-block';
+    document.getElementById('letterBox').classList.remove('open');
+    goTo('cake');
+  }
+
+  // LOADING
+  const tips = ['Memuat kenangan...','Menyalakan lilin...','Mengumpulkan momen terbaik...','Menulis surat...','Hampir siap...'];
+  let progress = 0;
+  const ldInt = setInterval(() => {
+    progress += Math.random() * 3 + 1;
+    if (progress >= 100) { progress = 100; clearInterval(ldInt); }
+    document.getElementById('ldBar').style.width = progress + '%';
+    document.getElementById('ldPct').textContent = Math.floor(progress) + '%';
+    const t = tips[Math.min(4, Math.floor(progress / 20))];
+    const el = document.getElementById('ldTip');
+    if (t !== el.textContent) el.textContent = t;
+    if (progress === 100) setTimeout(() => goTo('cake'), 700);
+  }, 80);
+
+  // CONFETTI
+  let particles = [], animId = null;
+  const colors = ['#f5c842','#e87c5a','#7ab8f5','#a8d8a0','#d8a0d8','#f5a0c0','#1a1a18','#e8c99a'];
+
+ function spawnConfetti(n) {
+    const cvs = document.getElementById('confettiCanvas');
+    if (!cvs) return;
+    
+    // Sinkronisasi ukuran resolusi canvas dengan ukuran asli layar browser
+    if (cvs.width !== window.innerWidth || cvs.height !== window.innerHeight) {
+      cvs.width = window.innerWidth;
+      cvs.height = window.innerHeight;
+    }
+
+    const w = cvs.width;
+    for (let i = 0; i < n; i++) {
+      particles.push({ 
+        x: Math.random() * w, 
+        y: -20, // Mulai dari sedikit di atas layar luar
+        w: Math.random() * 10 + 6, // Ukuran agak digedein dikit biar keliatan di layar besar
+        h: Math.random() * 6 + 4, 
+        color: colors[Math.floor(Math.random() * colors.length)], 
+        vx: (Math.random() - .5) * 6, 
+        vy: Math.random() * 3 + 2, 
+        rot: Math.random() * 360, 
+        rotV: (Math.random() - .5) * 10, 
+        alpha: 1 
+      });
+    }
+    if (!animId) animateConfetti();
+  }
+
+  function animateConfetti() {
+    const cvs = document.getElementById('confettiCanvas');
+    if (!cvs) { animId = null; return; }
+    const ctx = cvs.getContext('2d');
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    particles = particles.filter(p => p.alpha > 0.03);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.rot += p.rotV;
+      if (p.y > cvs.height - 10) p.alpha -= 0.05;
+      ctx.save(); ctx.globalAlpha = p.alpha; ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctx.restore();
+    });
+    animId = particles.length > 0 ? requestAnimationFrame(animateConfetti) : null;
+    if (!animId) ctx.clearRect(0, 0, cvs.width, cvs.height);
+  }
+
+  function spamConfetti() { spawnConfetti(120); }
+
+  // CAKE
+  let candlesBlown = 0, candles = [], cakeHandler = null;
+
+  function initCake() {
+    candlesBlown = 0; particles = [];
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+  const cc = document.getElementById('confettiCanvas');
+    if (cc) {
+      cc.width = window.innerWidth;
+      cc.height = window.innerHeight;
+      cc.getContext('2d').clearRect(0, 0, cc.width, cc.height);
+    }
+    document.getElementById('candlePrompt').textContent = 'Diklik aja lilinnya';
+    document.getElementById('cakeBtns').style.display = 'none';
+    candles = [{x:100,y:88,lit:true},{x:160,y:76,lit:true},{x:220,y:88,lit:true}];
+    const cvs = document.getElementById('cakeCanvas');
+    if (!cvs) return;
+    if (cakeHandler) cvs.removeEventListener('click', cakeHandler);
+    cakeHandler = function(e) {
+      const rect = cvs.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (320 / rect.width);
+      const my = (e.clientY - rect.top) * (280 / rect.height);
+      let hit = false;
+      candles.forEach(c => {
+        if (c.lit && Math.hypot(mx - c.x, my - (c.y + 14)) < 30) { c.lit = false; candlesBlown++; hit = true; }
+      });
+      if (hit) {
+        drawCake(cvs);
+        spawnConfetti(40);
+        if (candlesBlown >= 3) {
+          document.getElementById('candlePrompt').textContent = 'Make a wish ✨';
+          document.getElementById('cakeBtns').style.display = 'flex';
+          spawnConfetti(140);
+          showToast('+ Make a wish!');
+        }
+      }
+    };
+    cvs.addEventListener('click', cakeHandler);
+    drawCake(cvs);
+  }
+
+  function drawCake(cvs) {
+    const ctx = cvs.getContext('2d');
+    ctx.clearRect(0, 0, 320, 280);
+    ctx.fillStyle = '#e8e5df';
+    ctx.beginPath(); ctx.ellipse(160, 248, 118, 15, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f5f3ef'; ctx.strokeStyle = '#c8c5bf'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(50, 168, 220, 78, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.roundRect(50, 128, 220, 48, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ede9e3';
+    [78,106,134,162,190,218].forEach(x => { ctx.beginPath(); ctx.ellipse(x, 128, 9, 7, 0, 0, Math.PI); ctx.fill(); });
+    ctx.fillStyle = '#c8c5bf';
+    [95,135,175,215].forEach(x => { ctx.beginPath(); ctx.arc(x, 200, 3, 0, Math.PI * 2); ctx.fill(); });
+    ctx.fillStyle = '#999'; ctx.font = '11px Georgia'; ctx.textAlign = 'center';
+    ctx.fillText('Happy Birthday', 160, 154);
+    candles.forEach(c => {
+      ctx.fillStyle = '#e8e5df'; ctx.strokeStyle = '#c8c5bf'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(c.x - 4, c.y + 22, 8, 28, 2); ctx.fill(); ctx.stroke();
+      if (c.lit) {
+        ctx.fillStyle = '#f5c842'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 13, 5, 10, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fffde8'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 16, 2.5, 6, 0, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.globalAlpha = 0.3; ctx.fillStyle = '#aaa';
+        ctx.beginPath(); ctx.arc(c.x, c.y + 8, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    });
+  }
+
+  // FORTUNE
+  const fortunes = [
+    {text:'Jangan lupa rayain hari ini.'},
+    {text:'Asikk dah 17 tahun euyy.'},
+    {text:'Semoga tahun ini dipenuhi sama hal baik yakk.'},
+    {text:'Minum air putih jangan lupa.'},
+    {text:'Semangat PKL nya yakkk'},
+    {text:'Enjoy.'},
+    {text:'Jangan keseringan ovt yak'},
+    {text:'Jangan begadang wae'},
+    {text:'Hbd dari sensei mu yang kocok - Jipeng'},
+    {text:'hepi swit sepentin rice semoga jadi suka makan sayur dan buah yach 🥰🥰 - Naurah'},
+    {text:'hbd from annoying guy - Yujong'},
+    {text:'Hbd Radenn, semoga apa yang disemogakan tersemogakan 🤲🏻🤲🏻 - Destia'},
+    {text:'bila sedang stress, tarik napas panjang panjang - Ari'},
+    {text:'hbd adenn dari adik kecil mu inii - Aliyyi'},
+    {text:'Hbd dari siu yang baik hati, semoga cepet sadar kalo kalian tuh cocok jadian - Siu'},
+    {text:'selamat selimit, sehat sehat - Wanda'},
+    {text:'happy sweet 17th sangu, selamat telah masuk usia ½ dewasa 👏🏻. semoga tahun ini membawa banyak kebahagiaan dan hal hal baik buat sangu. enjoy your special day 🤙🏻 - Fachmie si km baik hati dan ganteng'},
+    {text:'🎊happy sweet seventeen nasi 🎀 🎊 smoga yang kamu semogakan terkabul yahh, doa yang terbaik buat kamu 💕 - Krysa'},
+    {text:'Terus semangat belajarnya, biar bisa kabur dari Indonesia - Afwan'},
+  ];
+  // 2. Tempat penampungan kartu/ucapan yang dikocok
+  let fortunePool = [];
+
+  // 3. Fungsi untuk mengocok ulang tumpukan kartu (Fisher-Yates Shuffle)
+  function resetAndShufflePool() {
+    fortunePool = [...fortunes];
+    for (let i = fortunePool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [fortunePool[i], fortunePool[j]] = [fortunePool[j], fortunePool[i]];
+    }
+  }
+
+  // 4. Fungsi tombol saat diklik
+  function rollFortune() {
+    // Kalau tumpukan kosong (di awal atau setelah 15 ucapan habis), kocok ulang
+    if (fortunePool.length === 0) {
+      resetAndShufflePool();
+    }
+
+    // Ambil (dan hapus) ucapan teratas dari tumpukan hasil kocokan
+    const currentFortune = fortunePool.pop();
+
+    const box = document.getElementById('fortuneBox');
+    box.style.opacity = '0';
+    
+    setTimeout(() => {
+      const ft = document.getElementById('fortuneText');
+      ft.textContent = currentFortune.text; 
+      ft.style.color = '#1a1a18';
+      
+      // Amankan element buff supaya tidak error karena propertinya kosong
+      const buffEl = document.getElementById('fortuneBuff');
+      if (buffEl) {
+        buffEl.textContent = currentFortune.buff ? currentFortune.buff : '';
+      }
+      
+      box.style.opacity = '1';
+    }, 200);
+  }
+
+  function openLetter() {
+    document.getElementById('envelopeWrap').style.display = 'none';
+    document.getElementById('letterBox').classList.add('open');
+    showToast('+ Letter opened');
+  }
+
+  function runClosingSequence() {
+  const textEl = document.getElementById('closingText');
+  const finishBtn = document.getElementById('closingFinishBtn');
+  const replayLink = document.getElementById('replayLink');
+
+  textEl.classList.remove('show');
+  finishBtn.classList.remove('show');
+  finishBtn.style.display = 'none';
+  replayLink.classList.remove('show');
+  replayLink.style.display = 'none';
+
+  const lines = [
+    'Thank you udah ngeliat website ini.',
+    'Semoga hari ini menyenangkan.',
+    '🎂',
+    'Happy Birthday, Nasywa.'
+  ];
+
+  let i = 0;
+
+  function showNextLine() {
+    if (i >= lines.length) {
+      finishBtn.style.display = 'inline-block';
+      replayLink.style.display = 'inline-block';
+      setTimeout(() => {
+        finishBtn.classList.add('show');
+        replayLink.classList.add('show');
+      }, 50);
+      return;
+    }
+    textEl.textContent = lines[i];
+    textEl.classList.remove('show');
+    setTimeout(() => textEl.classList.add('show'), 50);
+    i++;
+    setTimeout(() => {
+      textEl.classList.remove('show');
+      setTimeout(showNextLine, 800);
+    }, 1800);
+  }
+
+  setTimeout(showNextLine, 400);
+}
+
+function finishClosing() {
+  showToast('+ The End');
+}
+
+</script>
+</body>
+</html>
